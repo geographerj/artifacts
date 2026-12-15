@@ -338,7 +338,7 @@ const tick=ts=>{const dt=Math.min(.05,(ts-(last||ts))/1000);last=ts;acc+=dt;
  if(acc>(CRISIS(year)?.6:.12)){acc=0;if(packs.length<90)spawn()}
  const cur=packs;packs=[];const kept=cur.filter(k=>{k.t+=k.v*dt;if(k.t>=k.len){k.el.remove();arrive(k);return false}if(k.t<0){k.el.setAttribute("visibility","hidden");return true}k.el.removeAttribute("visibility");const pt=k.path.getPointAtLength(k.dir>0?k.t:k.len-k.t);if(k.st&&!k.st.done&&pt.x>=k.st.x){k.st.done=true;stampFx(k)}k.el.setAttribute("transform",`translate(${pt.x.toFixed(1)},${pt.y.toFixed(1)})`);return true});packs=kept.concat(packs);
  traffic(dt);
- if(playing){if(hold>0)hold-=dt;else{playT+=dt;if(playT>.55){playT=0;if(year<2025)set(year+1,true);else{set(1925);hold=1.5}}}}
+ if(playing){if(hold>0)hold-=dt;else{playT+=dt;if(playT>.55){playT=0;if(year<2025)set(year+1,true);else{if(pendFit){pendFit=false;fitSide()}set(1925);hold=1.5}}}}
  requestAnimationFrame(tick)};
 let shown=0;const showMsg=y=>{let ly=0;for(const k of Object.keys(EV).map(Number))if(k<=y)ly=k;if(ly===shown)return;shown=ly;$("msgy").textContent=ly;$("msgt").textContent=EV[ly];const m=$("msg");m.classList.remove("new");void m.offsetWidth;m.classList.add("new")};
 const set=(y,fromPlay)=>{if(Math.abs(y-lastY)>2){cars.forEach(c=>c.el.remove());cars=[]}lastY=y;year=y;$("year").value=y;$("yr").textContent=y;
@@ -360,7 +360,7 @@ const set=(y,fromPlay)=>{if(Math.abs(y-lastY)>2){cars.forEach(c=>c.el.remove());
  document.querySelectorAll("#ticks button").forEach(b=>b.classList.toggle("done",+b.dataset.y<=y));
  showMsg(y);if(EV[y]&&fromPlay)hold=2.6;
  try{history.replaceState(null,"","#y"+y)}catch(_){}};
-const stop=()=>{playing=false;$("play").textContent="Play";$("play").setAttribute("aria-label","Play")};
+const stop=()=>{playing=false;if(pendFit){pendFit=false;fitSide()}$("play").textContent="Play";$("play").setAttribute("aria-label","Play")};
 $("play").addEventListener("click",()=>{if(playing){stop();return}if(year>=2025)set(1925);playing=true;playT=0;hold=0;$("play").textContent="Pause";$("play").setAttribute("aria-label","Pause");if(still){stop();set(Math.min(2024,year+10))}});
 $("year").addEventListener("input",e=>{stop();set(+e.target.value)});
 $("ticks").innerHTML=Object.keys(EV).map(y=>`<button type="button" data-y="${y}" style="left:${((y-1925)/100*100).toFixed(2)}%" aria-label="${y}" title="${y}"></button>`).join("");
@@ -373,7 +373,7 @@ const fitSide=()=>{const side=document.querySelector(".side"),L=document.querySe
  side.style.setProperty("--s",lo);side.style.height=H+"px";set(cur)};
 const h0=+(location.hash||"").replace("#y","");set(h0>=1925&&h0<=2025?h0:1925);
 fitSide();try{document.fonts.ready.then(()=>{if(!playing)fitSide()})}catch(_){}
-let rzT;addEventListener("resize",()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(!playing)fitSide()},150)});
+let rzT,pendFit=false;const reFit=()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(playing)pendFit=true;else{pendFit=false;fitSide()}},150)};addEventListener("resize",reFit);try{new ResizeObserver(reFit).observe(document.querySelector(".leftcol"))}catch(_){}
 requestAnimationFrame(tick);
 }
 </script>
