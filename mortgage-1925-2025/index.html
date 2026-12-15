@@ -13,7 +13,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{margin:0;line-height:1.08;font-weight:700}
 p{margin:0}
-.wrap{max-width:1680px;margin:0 auto;padding:10px 24px 32px}
+.wrap{max-width:2000px;margin:0 auto;padding:10px 20px 32px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -32,7 +32,7 @@ header p{color:var(--mut);font-size:15px}
 
 <style>
 .leftcol{display:flex;flex-direction:column;gap:10px}.era-card h3{margin-top:10px!important}
-.main{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(330px,1fr);gap:18px;align-items:start}
+.main{display:grid;grid-template-columns:minmax(0,3.6fr) minmax(300px,1fr);gap:18px;align-items:start}
 @media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
 .scene{background:#F5F7F9;border-radius:18px;padding:10px 12px 12px;border:1px solid var(--line);position:relative}
 .scene svg{display:block;width:100%;height:auto;font-family:"DM Sans",sans-serif}
@@ -72,7 +72,7 @@ header p{color:var(--mut);font-size:15px}
 .ticks{position:absolute;left:8px;right:8px;top:0;height:14px}
 .ticks button{position:absolute;top:0;width:12px;height:12px;min-width:0;min-height:0;padding:0;margin-left:-6px;border-radius:50%;background:#E8B04A;border:2px solid #fff;box-shadow:0 0 0 1px #A8781E;cursor:pointer}
 .ticks button.done{background:#A8781E}
-.side{--s:1;display:flex;flex-direction:column;gap:10px}.side .card{flex:1 1 auto;font-size:calc(14.5px*var(--s));line-height:1.4}.side .card h2{font-size:calc(20px*var(--s))}.side .card h3{font-size:calc(14.5px*var(--s))}.side .small{font-size:calc(13.5px*var(--s))}.side .big{font-size:calc(30px*var(--s))}.side .bricks svg{max-height:calc(86px*var(--s))}
+.side{--s:1;display:flex;flex-direction:column;gap:10px}.side .card{flex:0 0 auto;font-size:calc(14.5px*var(--s));line-height:1.4}.side .card h2{font-size:calc(20px*var(--s))}.side .card h3{font-size:calc(14.5px*var(--s))}.side .small{font-size:calc(13.5px*var(--s))}.side .big{font-size:calc(30px*var(--s))}.side .bricks svg{max-height:calc(86px*var(--s))}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 14px;font-size:13.5px;line-height:1.42}
 .card h2{font-size:18px;margin-bottom:4px}
 .card h3{font-size:13px;color:var(--mut);font-weight:600;margin:12px 0 4px}
@@ -368,9 +368,9 @@ $("ticks").addEventListener("click",e=>{const b=e.target.closest("button");if(b)
 const fitSide=()=>{const side=document.querySelector(".side"),L=document.querySelector(".leftcol");if(innerWidth<=900){side.style.height="";side.style.setProperty("--s",1);return}
  const cur=year;side.style.height="";side.style.setProperty("--s",1);let wy=1925,wh=0;
  for(let y=1925;y<=2025;y+=1){set(y);const h=side.getBoundingClientRect().height;if(h>wh){wh=h;wy=y}}
- set(wy);const H=L.getBoundingClientRect().height;let lo=1,hi=1.7;
+ set(wy);const H=L.getBoundingClientRect().height;let lo=1,hi=1.12;
  for(let i=0;i<9;i++){const m=(lo+hi)/2;side.style.setProperty("--s",m);if(side.getBoundingClientRect().height<=H)lo=m;else hi=m}
- side.style.setProperty("--s",lo);side.style.height=H+"px";set(cur)};
+ side.style.setProperty("--s",lo);side.style.height="";set(cur)};
 const h0=+(location.hash||"").replace("#y","");set(h0>=1925&&h0<=2025?h0:1925);
 fitSide();try{document.fonts.ready.then(()=>{if(!playing)fitSide()})}catch(_){}
 let rzT,pendFit=false;const reFit=()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(playing)pendFit=true;else{pendFit=false;fitSide()}},150)};addEventListener("resize",reFit);try{new ResizeObserver(reFit).observe(document.querySelector(".leftcol"))}catch(_){}
